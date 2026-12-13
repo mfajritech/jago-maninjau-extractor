@@ -12,6 +12,14 @@ FINAL GEOTIFF/
 *.png
 !assets/*.png
 
+*.geojson
+*.csv
+*.png
+!assets/*.png
+!results/*.geojson
+!results/*.csv
+!results/*.png
+
 model/
 *.pt
 
