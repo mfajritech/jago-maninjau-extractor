@@ -1,0 +1,21 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+FINAL GEOTIFF/
+*.tif
+*.tiff
+*.geojson
+*.csv
+*.png
+!assets/*.png
+
+model/
+*.pt
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
