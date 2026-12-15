@@ -9,6 +9,7 @@ import geopandas as gpd
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from paths import path_resource, path_data
+from rasterio.enums import Resampling
 
 
 def jalankan_engine(path_tiff, callback):
@@ -168,8 +169,14 @@ def jalankan_engine(path_tiff, callback):
         transform = src.transform
         crs = src.crs
 
-        scale = min(1, 1600 / max(width, height))
-        map_image = src.read(out_shape=(src.count, int(height * scale), int(width * scale)))
+        max_dim = 4096
+        scale = min(1.0, max_dim / max(width, height))
+        out_h, out_w = int(height * scale), int(width * scale)
+
+        map_image = src.read(
+            out_shape=(src.count, out_h, out_w),
+            resampling=Resampling.bilinear,
+        )
         map_image = np.ascontiguousarray(np.transpose(map_image[:3], (1, 2, 0)))
 
     flattened_polygons = []
@@ -180,10 +187,19 @@ def jalankan_engine(path_tiff, callback):
             flattened_polygons.append(poly)
 
     polygons = flattened_polygons
+    
+    line_thickness = max(2, int(round(2 * (max(out_w, out_h) / 1600))))
 
     for poly in polygons:
         points = (np.array(poly.exterior.coords) * scale).astype(np.int32)
-        cv.polylines(map_image, [points], True, (255, 0, 0), 2)
+        cv.polylines(
+            map_image,
+            [points],
+            isClosed=True,
+            color=(255, 0, 0),
+            thickness=line_thickness,
+            lineType=cv.LINE_AA, 
+        )
 
     geo_polygons = []
 
